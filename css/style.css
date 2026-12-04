@@ -6,7 +6,7 @@
   --ok: #86efac;
   --warn: #fbbf24;
   --bad: #f87171;
-  --font: "D2Coding", "JetBrains Mono", "Consolas", monospace;
+  --font: "D2Coding", "JetBrains Mono", "Consolas", "Menlo", "SF Mono", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -51,6 +51,9 @@ button.danger { color: var(--bad); }
 
 .status-head { margin-bottom: 8px; }
 .status-head b { font-weight: normal; }
+.status-head .nw { white-space: nowrap; }
+#entity-list button { white-space: nowrap; }
+#entity-list button.ghost { visibility: hidden; pointer-events: none; }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }
 .bad { color: var(--bad); }
@@ -97,8 +100,19 @@ button.danger { color: var(--bad); }
 @media (max-width: 560px) {
   body { font-size: 13px; padding: 8px 4px; }
   .panel { padding: 10px; }
-  #entity-list li { grid-template-columns: 1.2em 1fr auto; }
-  #entity-list li .stg { display: none; }
+  /* 모바일: [표시] 이름 상태 [삭제] / 둘째 줄에 단계 */
+  #entity-list li {
+    grid-template-columns: 1.2em 1fr auto auto;
+    grid-template-areas: "mark nm st del" ". stg stg stg";
+    row-gap: 0; padding: 3px 0;
+  }
+  #entity-list li .mark { grid-area: mark; }
+  #entity-list li .nm { grid-area: nm; }
+  #entity-list li .stg { grid-area: stg; font-size: 12px; }
+  #entity-list li .stg:empty { display: none; }
+  #entity-list li .st { grid-area: st; text-align: right; }
+  #entity-list li button { grid-area: del; white-space: nowrap; padding: 2px 0 2px 6px; }
+  .stats { gap: 4px 18px; }
   .shop li { grid-template-columns: 1fr auto; }
   .shop li .dim { grid-column: 1 / -1; }
 }

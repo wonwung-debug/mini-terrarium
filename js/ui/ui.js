@@ -38,7 +38,8 @@ function renderHud() {
   setText('#status-time', `Day ${t.day} ${t.hm}`);
   const label = jarLabel(js);
   setText('#status-state', label);
-  $('#status-state').className = label === '안정됨' ? 'ok' : 'warn';
+  $('#status-state').classList.toggle('ok', label === '안정됨');
+  $('#status-state').classList.toggle('warn', label !== '안정됨');
   setText('#status-stability', Math.round(js.stability) + '%');
 
   let hint = '';
@@ -85,7 +86,7 @@ function renderList() {
       li.dataset.key = r.key;
       li.innerHTML = r.level === 'empty' ? '<span class="nm"></span>'
         : '<span class="mark"></span><span class="nm"></span><span class="stg"></span><span class="st"></span>' +
-          (r.del != null ? `<button data-del="${r.del}">[ 삭제 ]</button>` : '');
+          (r.del != null ? `<button data-del="${r.del}">[ 삭제 ]</button>` : '<button class="ghost" tabindex="-1" aria-hidden="true">[ 삭제 ]</button>');
     }
     old.delete(r.key);
     if (li.className !== r.level) li.className = r.level;
