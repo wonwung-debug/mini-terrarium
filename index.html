@@ -12,20 +12,23 @@
       <nav class="buttons">
         <button id="btn-water">[ 분무 ]</button>
         <button id="btn-light">[ 조명: 약 ]</button>
+        <button id="btn-lid">[ 뚜껑: 닫힘 ]</button>
         <button id="btn-trim">[ 다듬기 ]</button>
         <button id="btn-jar">[ 병 ]</button>
         <button id="btn-seed">[ 씨앗 ]</button>
         <span class="speed">
-          <button data-speed="1" class="on">1x</button>
+          <button data-speed="1">1x</button>
           <button data-speed="10">10x</button>
           <button data-speed="60">60x</button>
         </span>
       </nav>
       <div class="stats">
-        <span>습도 <b id="stat-humid">70%</b></span>
-        <span>조도 <b id="stat-light">40%</b></span>
-        <span>유기물 <b id="stat-org">0 pt</b></span>
+        <span>습도 <b id="stat-humid">-</b></span>
+        <span>조도 <b id="stat-light">-</b></span>
+        <span>유기물 <b id="stat-org">-</b></span>
+        <span id="stat-auto" hidden></span>
       </div>
+      <div id="hint"></div>
     </header>
 
     <section class="panel jar-area">
@@ -34,20 +37,28 @@
 
     <section class="panel status">
       <div class="status-head">
-        [ 테라리움 상태 ]
-        <span id="status-time">Day 1 00:00</span> ·
-        <span id="status-state">안정됨</span> ·
-        안정도 <span id="status-stability">100%</span>
+        [ 테라리움 상태 ] <span id="status-jar"></span> ·
+        <span id="status-time"></span> ·
+        <span id="status-state"></span> ·
+        안정도 <b id="status-stability"></b>
       </div>
-      <ul id="entity-list">
-        <li class="empty">아직 심은 식물이 없습니다. [ 씨앗 ]을 눌러 심어 보세요.</li>
-      </ul>
+      <ul id="entity-list"></ul>
     </section>
 
     <footer class="panel log">
       <ul id="log"></ul>
     </footer>
   </main>
+
+  <div id="overlay" hidden><div id="panel"></div></div>
+
+  <script src="js/data/jars.js"></script>
+  <script src="js/data/plants.js"></script>
+  <script src="js/data/creatures.js"></script>
+  <script src="js/systems/sim.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui/render.js"></script>
+  <script src="js/ui/ui.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
