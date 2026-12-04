@@ -43,6 +43,8 @@ button.danger { color: var(--bad); }
 
 .stats { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 8px; color: var(--dim); }
 .stats b { color: var(--fg); font-weight: normal; }
+#light-note { margin-top: 6px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+#light-note.dark { color: #a5b4fc; }
 #hint { min-height: 1.3em; margin-top: 6px; color: var(--warn); font-size: 13px; }
 
 .jar-area { display: flex; justify-content: center; padding: 20px 10px; overflow-x: auto; }

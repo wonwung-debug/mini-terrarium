@@ -47,7 +47,15 @@ function renderHud() {
   else if (UI.mode === 'plant') hint = `${PLANT_MAP[UI.seed].name}: 병 안에서 심을 자리(열)를 클릭하세요 · Esc 취소`;
   else if (UI.mode === 'trim') hint = '다듬을 식물 칸을 클릭하세요. 한 번에 한 칸씩 잘립니다 · Esc 종료';
   setText('#hint', hint);
+  setText('#light-note', `조명 ${LIGHT_NAMES[state.light]} · ${LIGHT_NOTES[state.light]}`);
+  $('#light-note').classList.toggle('dark', state.light === 0);
 }
+
+const LIGHT_NOTES = {
+  0: '식물이 자라지 않고 지금 상태를 유지합니다. 증발이 절반으로 줄고, 안정도 85% 이상이면 반딧불이가 나타납니다. 습도가 너무 낮거나 높으면 갈변은 계속됩니다.',
+  40: '음지 식물이 잘 자랍니다. 양지 식물은 빛이 부족해 자라지 않습니다.',
+  80: '양지 식물이 잘 자랍니다. 음지 식물은 느려지고 증발이 1.5배가 됩니다.',
+};
 
 // 값이 바뀔 때만 DOM을 건드린다
 function setText(el, text) {
@@ -181,7 +189,7 @@ function panelHTML() {
     el.innerHTML = `<h2>[ 병 ]</h2>
       <p class="dim">유기물 <span id="panel-org"></span> pt · 공벌레의 분해와 다듬기로 모입니다. 해금한 병은 모두 함께 시간이 흐릅니다.</p>
       <ul class="shop">${rows}</ul>
-      <p><button data-act="close">[ 닫기 ]</button> <button data-act="reset" class="danger">[ 처음부터 다시 ]</button></p>`;
+      <p><button data-act="close">[ 닫기 ]</button></p>`;
   }
   return el.innerHTML;
 }
@@ -212,12 +220,6 @@ function onPanelClick(e) {
       addLog(state, `${josa(J.name, '을', '를')} 해금했습니다.`);
       break;
     }
-    case 'reset':
-      if (!confirm('모든 진행 상황을 지우고 처음부터 시작할까요? 되돌릴 수 없습니다.')) return;
-      state = newState(); saveState(state);
-      for (const k in actors) delete actors[k];
-      closePanel(); setMode(null);
-      break;
   }
   refresh();
 }
@@ -310,8 +312,14 @@ function initUI() {
   $('#btn-water').onclick = onSpray;
   $('#btn-light').onclick = () => {
     state.light = LIGHTS[(LIGHTS.indexOf(state.light) + 1) % LIGHTS.length];
-    addLog(state, `조명을 '${LIGHT_NAMES[state.light]}'(으)로 바꿨습니다. 조도 ${state.light}%`);
+    addLog(state, `조명 '${LIGHT_NAMES[state.light]}' · ${LIGHT_NOTES[state.light]}`);
     refresh();
+  };
+  $('#btn-reset').onclick = () => {
+    if (!confirm('모든 병과 식물, 진행 상황을 지우고 처음부터 시작할까요? 되돌릴 수 없습니다.')) return;
+    state = newState(); saveState(state);
+    for (const k in actors) delete actors[k];
+    UI.jarRows = []; closePanel(); setMode(null);
   };
   $('#btn-lid').onclick = () => {
     const js = activeJs();

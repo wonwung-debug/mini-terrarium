@@ -34,7 +34,8 @@ function addLog(state, msg, jarId) {
 // ---------- 병 기하 ----------
 const groundRow = J => J.h - 4;
 const bounds = (J, r) => [J.insets[r], J.w - 1 - J.insets[r]];
-const rowHumid = (J, base, r) => clamp(base - 20 + 40 * r / (J.h - 1), 0, 100);
+// 습도는 병 전체가 같다 (높이별 차이 없음)
+const rowHumid = (J, base, r) => clamp(base, 0, 100);
 const hasPuddle = js => js.humid >= 90;
 
 // ---------- 식물 공통 ----------
@@ -74,8 +75,6 @@ function needsTrim(J, p) {
 
 function plantEnv(state, J, js, p) {
   const sp = PLANT_MAP[p.sp];
-  // 식물 판정은 화면에 보이는 병 습도 그대로 쓴다.
-  // (높이별 기울기를 쓰면 바닥 근처 식물이 +10% 안팎으로 판정돼 표기와 어긋났음)
   const h = js.humid;
   let hs = 'ok';
   if (h < sp.hmin - 10) hs = 'vdry';
