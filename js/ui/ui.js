@@ -15,64 +15,84 @@ function flashHint(msg) { UI.hint = msg; UI.hintUntil = Date.now() + 2500; refre
 // ---------- HUD ----------
 function renderHud() {
   const J = activeJ(), js = activeJs();
-  $('#btn-light').textContent = `[ 조명: ${LIGHT_NAMES[state.light]} ]`;
+  setText('#btn-light', `[ 조명: ${LIGHT_NAMES[state.light]} ]`);
   const lid = $('#btn-lid');
   lid.hidden = !J.lid;
-  lid.textContent = `[ 뚜껑: ${js.lidOpen ? '열림' : '닫힘'} ]`;
+  setText(lid, `[ 뚜껑: ${js.lidOpen ? '열림' : '닫힘'} ]`);
   const trimNeeded = js.plants.some(p => needsTrim(J, p) || (!p.dead && p.brown > 0));
   const tb = $('#btn-trim');
-  tb.textContent = UI.mode === 'trim' ? '[ 다듬는 중 ]' : trimNeeded ? '[ 다듬기 ! ]' : '[ 다듬기 ]';
+  setText(tb, UI.mode === 'trim' ? '[ 다듬는 중 ]' : trimNeeded ? '[ 다듬기 ! ]' : '[ 다듬기 ]');
   tb.classList.toggle('active', UI.mode === 'trim');
   tb.classList.toggle('alert', trimNeeded && UI.mode !== 'trim');
   document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === state.speed));
 
-  $('#stat-humid').textContent = Math.round(js.humid) + '%';
-  $('#stat-light').textContent = state.light + '%';
-  $('#stat-org').textContent = Math.floor(state.org) + ' pt';
+  setText('#stat-humid', Math.round(js.humid) + '%');
+  setText('#stat-light', state.light + '%');
+  setText('#stat-org', Math.floor(state.org) + ' pt');
   const am = $('#stat-auto');
   am.hidden = !state.autoMist.owned;
-  am.innerHTML = `자동분무 <b>${state.autoMist.on ? 'ON' : 'OFF'}</b>`;
+  setText(am, `자동분무 ${state.autoMist.on ? 'ON' : 'OFF'}`);
 
   const t = fmtTime(state.minutes);
-  $('#status-jar').textContent = J.name;
-  $('#status-time').textContent = `Day ${t.day} ${t.hm}`;
+  setText('#status-jar', J.name);
+  setText('#status-time', `Day ${t.day} ${t.hm}`);
   const label = jarLabel(js);
-  const st = $('#status-state');
-  st.textContent = label;
-  st.className = label === '안정됨' ? 'ok' : 'warn';
-  $('#status-stability').textContent = Math.round(js.stability) + '%';
+  setText('#status-state', label);
+  $('#status-state').className = label === '안정됨' ? 'ok' : 'warn';
+  setText('#status-stability', Math.round(js.stability) + '%');
 
   let hint = '';
   if (UI.hintUntil > Date.now()) hint = UI.hint;
   else if (UI.mode === 'plant') hint = `${PLANT_MAP[UI.seed].name}: 병 안에서 심을 자리(열)를 클릭하세요 · Esc 취소`;
   else if (UI.mode === 'trim') hint = '다듬을 식물 칸을 클릭하세요. 한 번에 한 칸씩 잘립니다 · Esc 종료';
-  $('#hint').textContent = hint;
+  setText('#hint', hint);
+}
+
+// 값이 바뀔 때만 DOM을 건드린다
+function setText(el, text) {
+  if (typeof el === 'string') el = $(el);
+  if (el.textContent !== text) el.textContent = text;
 }
 
 // ---------- 목록 ----------
 function renderList() {
   const J = activeJ(), js = activeJs();
-  const rows = js.plants.map(p => {
-    const sp = PLANT_MAP[p.sp];
+  // 행 데이터: { key, level, mark, nm, stg, st, del }
+  const rows = [];
+  if (!js.plants.length) rows.push({ key: 'empty', level: 'empty', nm: '아직 심은 식물이 없습니다. [ 씨앗 ]을 눌러 심어 보세요.' });
+  for (const p of js.plants) {
     const s = plantStatus(state, J, js, p);
-    const mark = s.level === 'ok' ? '*' : '!';
-    return `<li class="${s.level}"><span class="mark">${mark}</span><span class="nm">${sp.name}</span>` +
-      `<span class="stg">${stageLabel(J, p)}</span><span class="st">${s.text}</span>` +
-      `<button data-del="${p.uid}">[ 삭제 ]</button></li>`;
-  });
+    rows.push({ key: 'p' + p.uid, level: s.level, mark: s.level === 'ok' ? '*' : '!',
+      nm: PLANT_MAP[p.sp].name, stg: stageLabel(J, p), st: s.text, del: p.uid });
+  }
   for (const k of CREATURE_ORDER) {
     const n = js.cr[k];
     if (!n) continue;
     const c = CREATURES[k];
     let doing = c.doing;
     if (k === 'worm') doing = state.light === 0 ? '흙 위로 나옴' : '흙 속에 숨음';
-    rows.push(`<li class="${c.bad ? 'bad' : 'ok'} cr"><span class="mark">${c.bad ? '!' : '*'}</span>` +
-      `<span class="nm">${c.name} x${n}</span><span class="stg"></span><span class="st">${doing}</span></li>`);
+    rows.push({ key: 'c' + k, level: c.bad ? 'bad' : 'ok', mark: c.bad ? '!' : '*', nm: `${c.name} x${n}`, stg: '', st: doing });
   }
-  if (js.mold.length) rows.push(`<li class="warn cr"><span class="mark">!</span><span class="nm">곰팡이 x${js.mold.length}</span><span class="stg"></span><span class="st">톡토기가 먹어 치움</span></li>`);
-  if (!js.plants.length) rows.unshift('<li class="empty">아직 심은 식물이 없습니다. [ 씨앗 ]을 눌러 심어 보세요.</li>');
-  const html = rows.join('');
-  if (html !== UI.listHtml) { UI.listHtml = html; $('#entity-list').innerHTML = html; }
+  if (js.mold.length) rows.push({ key: 'mold', level: 'warn', mark: '!', nm: `곰팡이 x${js.mold.length}`, stg: '', st: '톡토기가 먹어 치움' });
+
+  // 기존 <li>를 재사용해 글자만 바꾼다 (버튼이 교체되지 않아 클릭이 씹히지 않음)
+  const ul = $('#entity-list');
+  const old = new Map([...ul.children].map(li => [li.dataset.key, li]));
+  rows.forEach((r, i) => {
+    let li = old.get(r.key);
+    if (!li) {
+      li = document.createElement('li');
+      li.dataset.key = r.key;
+      li.innerHTML = r.level === 'empty' ? '<span class="nm"></span>'
+        : '<span class="mark"></span><span class="nm"></span><span class="stg"></span><span class="st"></span>' +
+          (r.del != null ? `<button data-del="${r.del}">[ 삭제 ]</button>` : '');
+    }
+    old.delete(r.key);
+    if (li.className !== r.level) li.className = r.level;
+    for (const f of ['mark', 'nm', 'stg', 'st']) { const el = li.querySelector('.' + f); if (el) setText(el, r[f]); }
+    if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
+  });
+  old.forEach(li => li.remove());
 }
 
 function renderLog() {
@@ -83,7 +103,8 @@ function renderLog() {
 function renderJar() {
   const A = syncActors(state, state.active);
   UI.scene = buildScene(state, state.active, A, UI.tick);
-  $('#jar').innerHTML = sceneHTML(UI.scene);
+  const html = sceneHTML(UI.scene);
+  if (html !== UI.jarHtml) { UI.jarHtml = html; $('#jar').innerHTML = html; }
 }
 
 function refresh() {
@@ -98,6 +119,8 @@ function closePanel() { UI.panel = null; UI.panelHtml = ''; $('#overlay').hidden
 function renderPanel() {
   const html = panelHTML();
   if (html !== UI.panelHtml) { UI.panelHtml = html; $('#panel').innerHTML = html; }
+  const org = $('#panel-org');
+  if (org) setText(org, String(Math.floor(state.org)));
 }
 
 function panelHTML() {
@@ -133,7 +156,7 @@ function panelHTML() {
       return `<li><span class="nm">${J.name}</span><span class="dim">${info}${n}</span>${btn}</li>`;
     }).join('');
     el.innerHTML = `<h2>[ 병 ]</h2>
-      <p class="dim">유기물 ${Math.floor(state.org)} pt · 공벌레의 분해와 다듬기로 모입니다. 해금한 병은 모두 함께 시간이 흐릅니다.</p>
+      <p class="dim">유기물 <span id="panel-org"></span> pt · 공벌레의 분해와 다듬기로 모입니다. 해금한 병은 모두 함께 시간이 흐릅니다.</p>
       <ul class="shop">${rows}</ul>
       <p><button data-act="close">[ 닫기 ]</button> <button data-act="reset" class="danger">[ 처음부터 다시 ]</button></p>`;
   }
@@ -277,7 +300,8 @@ function initUI() {
   $('#btn-jar').onclick = () => openPanel('jar');
   $('#btn-seed').onclick = () => openPanel('seed');
   document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { state.speed = +b.dataset.speed; refresh(); });
-  $('#jar').addEventListener('click', onJarClick);
+  // 병은 0.3초마다 다시 그려지므로 click 대신 누르는 순간(pointerdown)에 처리
+  $('#jar').addEventListener('pointerdown', e => { if (e.button === 0) onJarClick(e); });
   $('#entity-list').addEventListener('click', onListClick);
   $('#panel').addEventListener('click', onPanelClick);
   $('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closePanel(); });
