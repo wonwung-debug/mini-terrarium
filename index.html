@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>미니 테라리움</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="frame">
+    <header class="panel top">
+      <nav class="buttons">
+        <button id="btn-water">[ 분무 ]</button>
+        <button id="btn-light">[ 조명: 약 ]</button>
+        <button id="btn-trim">[ 다듬기 ]</button>
+        <button id="btn-jar">[ 병 ]</button>
+        <button id="btn-seed">[ 씨앗 ]</button>
+        <span class="speed">
+          <button data-speed="1" class="on">1x</button>
+          <button data-speed="10">10x</button>
+          <button data-speed="60">60x</button>
+        </span>
+      </nav>
+      <div class="stats">
+        <span>습도 <b id="stat-humid">70%</b></span>
+        <span>조도 <b id="stat-light">40%</b></span>
+        <span>유기물 <b id="stat-org">0 pt</b></span>
+      </div>
+    </header>
+
+    <section class="panel jar-area">
+      <pre id="jar"></pre>
+    </section>
+
+    <section class="panel status">
+      <div class="status-head">
+        [ 테라리움 상태 ]
+        <span id="status-time">Day 1 00:00</span> ·
+        <span id="status-state">안정됨</span> ·
+        안정도 <span id="status-stability">100%</span>
+      </div>
+      <ul id="entity-list">
+        <li class="empty">아직 심은 식물이 없습니다. [ 씨앗 ]을 눌러 심어 보세요.</li>
+      </ul>
+    </section>
+
+    <footer class="panel log">
+      <ul id="log"></ul>
+    </footer>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>
