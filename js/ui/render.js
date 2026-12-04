@@ -162,7 +162,8 @@ function buildScene(state, id, A, tick) {
   return { grid: g, W, H };
 }
 
-function sceneHTML(scene) {
+// 줄마다 HTML 문자열 배열을 돌려준다 (바뀐 줄만 DOM에 반영하기 위해)
+function sceneRows(scene) {
   const esc = c => c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c;
   return scene.grid.map(row => {
     let html = '', cur, buf = '';
@@ -172,8 +173,8 @@ function sceneHTML(scene) {
       buf += esc(cell.ch);
     }
     flush();
-    return html;
-  }).join('\n');
+    return html || ' ';
+  });
 }
 
 // ---------- 생물 움직임 (현실 시간 기준) ----------

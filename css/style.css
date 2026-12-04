@@ -46,6 +46,7 @@ button.danger { color: var(--bad); }
 #hint { min-height: 1.3em; margin-top: 6px; color: var(--warn); font-size: 13px; }
 
 .jar-area { display: flex; justify-content: center; padding: 20px 10px; overflow-x: auto; }
+.jar-area { contain: layout paint; }
 #jar { margin: 0; line-height: 1.15; font-family: var(--font); display: inline-block; user-select: none; }
 #jar.picking { cursor: crosshair; }
 
@@ -63,9 +64,18 @@ button.danger { color: var(--bad); }
 #entity-list, #log { list-style: none; margin: 0; padding: 0; }
 #entity-list li {
   display: grid;
-  grid-template-columns: 1.2em minmax(9em, 1.3fr) minmax(7em, 1fr) minmax(7em, 1fr) auto;
-  gap: 8px; align-items: center; padding: 1px 0; color: var(--fg);
+  /* 표시 · 이름 · 필요 습도 · 조도 · 상태 · [삭제] */
+  grid-template-columns: 1.2em minmax(0, 1fr) 6.5em 2.6em 8em auto;
+  gap: 10px; align-items: center; padding: 2px 0; color: var(--fg);
 }
+#entity-list li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#entity-list li .stg { font-size: 12px; }
+#entity-list li .hum, #entity-list li .lt { color: var(--dim); }
+#entity-list li .off { color: var(--warn); }
+#entity-list li .st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 생물 줄: 습도·조도 칸이 비어 있으니 상태가 그 자리까지 씀 */
+#entity-list li.cr .hum, #entity-list li.cr .lt { display: none; }
+#entity-list li.cr .st { grid-column: 3 / 6; }
 #entity-list li .mark, #entity-list li .st { color: var(--ok); }
 #entity-list li.warn .mark, #entity-list li.warn .st { color: var(--warn); }
 #entity-list li.bad .mark, #entity-list li.bad .st { color: var(--bad); }
@@ -100,18 +110,13 @@ button.danger { color: var(--bad); }
 @media (max-width: 560px) {
   body { font-size: 13px; padding: 8px 4px; }
   .panel { padding: 10px; }
-  /* 모바일: [표시] 이름 상태 [삭제] / 둘째 줄에 단계 */
+  /* 모바일도 한 줄. 칸을 좁히고 단계는 숨김 */
   #entity-list li {
-    grid-template-columns: 1.2em 1fr auto auto;
-    grid-template-areas: "mark nm st del" ". stg stg stg";
-    row-gap: 0; padding: 3px 0;
+    grid-template-columns: 0.9em minmax(0, 1fr) 5.6em 2.4em 5.6em auto;
+    gap: 5px; font-size: 12px;
   }
-  #entity-list li .mark { grid-area: mark; }
-  #entity-list li .nm { grid-area: nm; }
-  #entity-list li .stg { grid-area: stg; font-size: 12px; }
-  #entity-list li .stg:empty { display: none; }
-  #entity-list li .st { grid-area: st; text-align: right; }
-  #entity-list li button { grid-area: del; white-space: nowrap; padding: 2px 0 2px 6px; }
+  #entity-list li .stg { display: none; }
+  #entity-list li button { padding: 2px 0; }
   .stats { gap: 4px 18px; }
   .shop li { grid-template-columns: 1fr auto; }
   .shop li .dim { grid-column: 1 / -1; }

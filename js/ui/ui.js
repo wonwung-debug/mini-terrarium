@@ -58,13 +58,18 @@ function setText(el, text) {
 // ---------- 목록 ----------
 function renderList() {
   const J = activeJ(), js = activeJs();
-  // 행 데이터: { key, level, mark, nm, stg, st, del }
+  // 행 데이터: 표시 · 이름(+단계) · 필요 습도 · 조도 · 상태 · [삭제]
   const rows = [];
   if (!js.plants.length) rows.push({ key: 'empty', level: 'empty', nm: '아직 심은 식물이 없습니다. [ 씨앗 ]을 눌러 심어 보세요.' });
   for (const p of js.plants) {
+    const sp = PLANT_MAP[p.sp];
     const s = plantStatus(state, J, js, p);
+    const e = plantEnv(state, J, js, p);
     rows.push({ key: 'p' + p.uid, level: s.level, mark: s.level === 'ok' ? '*' : '!',
-      nm: PLANT_MAP[p.sp].name, stg: stageLabel(J, p), st: s.text, del: p.uid });
+      nm: sp.name, stg: `${p.stage}단계`,
+      hum: `${sp.hmin}~${sp.hmax}%`, humBad: e.hs !== 'ok',
+      lt: sp.light === 'sun' ? '양지' : '음지', ltBad: e.lr < 1,
+      st: s.text, del: p.uid });
   }
   for (const k of CREATURE_ORDER) {
     const n = js.cr[k];
@@ -72,9 +77,9 @@ function renderList() {
     const c = CREATURES[k];
     let doing = c.doing;
     if (k === 'worm') doing = state.light === 0 ? '흙 위로 나옴' : '흙 속에 숨음';
-    rows.push({ key: 'c' + k, level: c.bad ? 'bad' : 'ok', mark: c.bad ? '!' : '*', nm: `${c.name} x${n}`, stg: '', st: doing });
+    rows.push({ key: 'c' + k, level: c.bad ? 'bad' : 'ok', mark: c.bad ? '!' : '*', nm: `${c.name} x${n}`, st: doing });
   }
-  if (js.mold.length) rows.push({ key: 'mold', level: 'warn', mark: '!', nm: `곰팡이 x${js.mold.length}`, stg: '', st: '톡토기가 먹어 치움' });
+  if (js.mold.length) rows.push({ key: 'mold', level: 'warn', mark: '!', nm: `곰팡이 x${js.mold.length}`, st: '톡토기가 먹음' });
 
   // 기존 <li>를 재사용해 글자만 바꾼다 (버튼이 교체되지 않아 클릭이 씹히지 않음)
   const ul = $('#entity-list');
@@ -85,12 +90,21 @@ function renderList() {
       li = document.createElement('li');
       li.dataset.key = r.key;
       li.innerHTML = r.level === 'empty' ? '<span class="nm"></span>'
-        : '<span class="mark"></span><span class="nm"></span><span class="stg"></span><span class="st"></span>' +
+        : '<span class="mark"></span><span class="nm"><span class="name"></span> <span class="stg"></span></span>' +
+          '<span class="hum"></span><span class="lt"></span><span class="st"></span>' +
           (r.del != null ? `<button data-del="${r.del}">[ 삭제 ]</button>` : '<button class="ghost" tabindex="-1" aria-hidden="true">[ 삭제 ]</button>');
     }
     old.delete(r.key);
-    if (li.className !== r.level) li.className = r.level;
-    for (const f of ['mark', 'nm', 'stg', 'st']) { const el = li.querySelector('.' + f); if (el) setText(el, r[f]); }
+    const cls = r.level + (r.del == null && r.level !== 'empty' ? ' cr' : '');
+    if (li.className !== cls) li.className = cls;
+    if (r.level === 'empty') { setText(li.querySelector('.nm'), r.nm); }
+    else {
+      const set = (sel, v) => setText(li.querySelector(sel), v || '');
+      set('.mark', r.mark); set('.name', r.nm); set('.stg', r.stg);
+      set('.hum', r.hum); set('.lt', r.lt); set('.st', r.st);
+      li.querySelector('.hum').classList.toggle('off', !!r.humBad);
+      li.querySelector('.lt').classList.toggle('off', !!r.ltBad);
+    }
     if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
   });
   old.forEach(li => li.remove());
@@ -104,8 +118,16 @@ function renderLog() {
 function renderJar() {
   const A = syncActors(state, state.active);
   UI.scene = buildScene(state, state.active, A, UI.tick);
-  const html = sceneHTML(UI.scene);
-  if (html !== UI.jarHtml) { UI.jarHtml = html; $('#jar').innerHTML = html; }
+  const rows = sceneRows(UI.scene);
+  const pre = $('#jar');
+  // 병이 바뀌면 줄 수가 달라지므로 줄 요소를 새로 만든다
+  if (pre.children.length !== rows.length) {
+    pre.innerHTML = rows.map(() => '<div></div>').join('');
+    UI.jarRows = [];
+  }
+  rows.forEach((h, i) => {
+    if (UI.jarRows[i] !== h) { UI.jarRows[i] = h; pre.children[i].innerHTML = h; }
+  });
 }
 
 function refresh() {

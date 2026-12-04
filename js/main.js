@@ -11,10 +11,11 @@ setInterval(() => {
   lastT = now;
   if (sec > 30) catchUp(state, sec * REAL_TO_ECO);   // 탭이 오래 멈춰 있었으면 1배속으로 보정
   else simulate(state, sec * REAL_TO_ECO * state.speed);
-}, 100);
+}, 250);
 
 // 화면과 생물 움직임
 setInterval(() => {
+  if (document.hidden) return;   // 안 보일 때는 그리지 않는다 (시간은 계속 흐름)
   UI.tick++;
   animTick(state, state.active, UI.tick);
   refresh();
