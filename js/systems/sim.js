@@ -74,9 +74,9 @@ function needsTrim(J, p) {
 
 function plantEnv(state, J, js, p) {
   const sp = PLANT_MAP[p.sp];
-  const g = groundRow(J);
-  const r = sp.kind === 'spread' ? g : g - 1 - Math.floor(plantArt(p).length / 2);
-  const h = rowHumid(J, js.humid, r);
+  // 식물 판정은 화면에 보이는 병 습도 그대로 쓴다.
+  // (높이별 기울기를 쓰면 바닥 근처 식물이 +10% 안팎으로 판정돼 표기와 어긋났음)
+  const h = js.humid;
   let hs = 'ok';
   if (h < sp.hmin - 10) hs = 'vdry';
   else if (h < sp.hmin) hs = 'dry';
