@@ -164,7 +164,8 @@ function panelHTML() {
       return `<li><span class="nm">${sp.name}</span><span class="dim">${tags.join(' · ')}</span>` +
         `${sp.wet ? '<span class="warn">과습 주의</span>' : ''}${sp.isNew ? '<span class="new">신규</span>' : ''}` +
         (owned ? `<button data-act="plant" data-id="${sp.id}">[ 심기 ]</button>`
-               : `<button data-act="buy" data-id="${sp.id}">[ 구매 10캐시 ]</button>`) + '</li>';
+               : `<button data-act="buy" data-id="${sp.id}">[ 구매 10캐시 ]</button>`) +
+        (sp.kind === 'spread' ? `<span class="pair">잘 맞는 식물: ${companions(sp)}</span>` : '') + '</li>';
     }).join('');
     const am = state.autoMist;
     el.innerHTML = `<h2>[ 씨앗 · 상점 ]</h2>
@@ -193,6 +194,19 @@ function panelHTML() {
       <p><button data-act="close">[ 닫기 ]</button></p>`;
   }
   return el.innerHTML;
+}
+
+// 바닥 이끼와 같은 조도 + 습도 범위가 10% 이상 겹치는 식물 (겹치는 폭이 큰 순, 최대 4개)
+function companions(moss) {
+  if (moss.id === 'lotus_moss') return '없음 · 물웅덩이(습도 90% 이상) 위에서 자라는 이끼라 단독으로 키우기 좋아요';
+  const list = PLANTS
+    .filter(p => p.kind !== 'spread' && p.light === moss.light)
+    .map(p => ({ p, ov: Math.min(p.hmax, moss.hmax) - Math.max(p.hmin, moss.hmin) }))
+    .filter(x => x.ov >= 10)
+    .sort((a, b) => b.ov - a.ov)
+    .slice(0, 4)
+    .map(x => x.p.name);
+  return list.length ? list.join(', ') : '없음';
 }
 
 function onPanelClick(e) {
