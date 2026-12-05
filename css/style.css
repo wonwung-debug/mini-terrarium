@@ -121,6 +121,8 @@ button.danger { color: var(--bad); }
   #entity-list li .stg { display: none; }
   #entity-list li button { padding: 2px 0; }
   .stats { gap: 4px 18px; }
-  .shop li { grid-template-columns: 1fr auto; }
-  .shop li .dim { grid-column: 1 / -1; }
+  /* 모바일: 이름 · 과습 주의 · 버튼 / 아래 줄에 조도·습도 */
+  .shop li { grid-template-columns: 1fr auto auto; row-gap: 0; }
+  .shop li .dim { grid-column: 1 / -1; order: 5; }
+  .shop li .pair { order: 6; }
 }

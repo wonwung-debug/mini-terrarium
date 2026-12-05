@@ -158,23 +158,33 @@ function renderPanel() {
 function panelHTML() {
   const el = { innerHTML: '' };
   if (UI.panel === 'seed') {
-    const rows = PLANTS.map(sp => {
+    // 정렬: 바닥 이끼 → 식물·균류(음지) → 식물(양지), 그룹 안에서는 필요 습도가 낮은 순
+    const groups = [
+      { title: '바닥 이끼', f: sp => sp.kind === 'spread' },
+      { title: '음지 식물', f: sp => sp.kind !== 'spread' && sp.light === 'shade' },
+      { title: '양지 식물', f: sp => sp.kind !== 'spread' && sp.light === 'sun' },
+    ];
+    const row = sp => {
       const owned = state.owned.includes(sp.id);
-      const tags = [sp.cat === 'moss' ? '이끼·균류' : '식물', sp.light === 'sun' ? '양지' : '음지', `습도 ${sp.hmin}~${sp.hmax}%`];
+      const tags = [sp.light === 'sun' ? '양지' : '음지', `습도 ${sp.hmin}~${sp.hmax}%`];
       return `<li><span class="nm">${sp.name}</span><span class="dim">${tags.join(' · ')}</span>` +
-        `${sp.wet ? '<span class="warn">과습 주의</span>' : ''}${sp.isNew ? '<span class="new">신규</span>' : ''}` +
+        `${sp.wet ? '<span class="warn">과습 주의</span>' : '<span></span>'}` +
         (owned ? `<button data-act="plant" data-id="${sp.id}">[ 심기 ]</button>`
-               : `<button data-act="buy" data-id="${sp.id}">[ 구매 10캐시 ]</button>`) +
+               : `<button data-act="buy" data-id="${sp.id}" ${state.org < PRICE.plant ? 'disabled' : ''}>[ 구매 · 유기물 ${PRICE.plant} ]</button>`) +
         (sp.kind === 'spread' ? `<span class="pair">잘 맞는 식물: ${companions(sp)}</span>` : '') + '</li>';
+    };
+    const lists = groups.map(g => {
+      const items = PLANTS.filter(g.f).sort((a, b) => a.hmin - b.hmin || a.hmax - b.hmax);
+      return `<h3>${g.title}</h3><ul class="shop">${items.map(row).join('')}</ul>`;
     }).join('');
     const am = state.autoMist;
-    el.innerHTML = `<h2>[ 씨앗 · 상점 ]</h2>
-      <p class="dim">캐시 ∞ (베타) · 지금까지 ${state.cashSpent}캐시 사용</p>
-      <ul class="shop">${rows}</ul>
+    el.innerHTML = `<h2>[ 씨앗 ]</h2>
+      <p class="dim">유기물 <span id="panel-org"></span> pt · 한 번 산 식물은 계속 심을 수 있습니다. 그룹 안은 필요 습도가 낮은 순입니다.</p>
+      ${lists}
       <h3>자동분무 모드</h3>
-      <p class="dim">습도가 식물에게 부족해지면 물웅덩이가 생기지 않는 선까지 자동으로 분무합니다.</p>
+      <p class="dim">키우는 식물들의 적정 습도 평균(지금 ${autoMistTarget(activeJs())}%)에 맞춰 분무합니다. 물웅덩이가 생기는 선은 넘기지 않습니다.</p>
       ${am.owned ? `<button data-act="auto">[ 자동분무: ${am.on ? 'ON' : 'OFF'} ]</button>`
-                 : '<button data-act="buyauto">[ 구매 50캐시 ]</button>'}
+                 : `<button data-act="buyauto" ${state.org < PRICE.autoMist ? 'disabled' : ''}>[ 구매 · 유기물 ${PRICE.autoMist} ]</button>`}
       <p><button data-act="close">[ 닫기 ]</button></p>`;
   } else if (UI.panel === 'jar') {
     const rows = JAR_ORDER.map(id => {
@@ -216,13 +226,15 @@ function onPanelClick(e) {
   switch (b.dataset.act) {
     case 'close': closePanel(); break;
     case 'buy':
-      state.owned.push(id); state.cashSpent += 10;
-      addLog(state, `${josa(PLANT_MAP[id].name, '을', '를')} 구매했습니다.`);
+      if (state.org < PRICE.plant || state.owned.includes(id)) return;
+      state.org -= PRICE.plant; state.owned.push(id);
+      addLog(state, `유기물 ${PRICE.plant}pt로 ${josa(PLANT_MAP[id].name, '을', '를')} 구매했습니다.`);
       break;
     case 'plant': closePanel(); setMode('plant', id); return;
     case 'buyauto':
-      state.autoMist = { owned: true, on: true }; state.cashSpent += 50;
-      addLog(state, '자동분무 모드를 구매했습니다.');
+      if (state.org < PRICE.autoMist) return;
+      state.org -= PRICE.autoMist; state.autoMist = { owned: true, on: true };
+      addLog(state, `유기물 ${PRICE.autoMist}pt로 자동분무 모드를 구매했습니다.`);
       break;
     case 'auto': state.autoMist.on = !state.autoMist.on; break;
     case 'move': state.active = id; setMode(null); closePanel(); break;

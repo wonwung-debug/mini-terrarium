@@ -295,17 +295,22 @@ function spray(state, id, auto) {
   addLog(state, auto ? `자동 분무 · 습도 ${Math.round(js.humid)}%` : `분무했습니다. 습도 ${Math.round(js.humid)}%`, id);
 }
 
+// 상점 가격 (유기물 포인트)
+const PRICE = { plant: 10, autoMist: 50 };
+
+// 자동분무 목표: 살아 있는 식물들 적정 습도(범위 가운데)의 평균. 식물이 없으면 60%
+function autoMistTarget(js) {
+  const alive = js.plants.filter(p => !p.dead);
+  if (!alive.length) return 60;
+  const sum = alive.reduce((s, p) => { const sp = PLANT_MAP[p.sp]; return s + (sp.hmin + sp.hmax) / 2; }, 0);
+  return Math.round(sum / alive.length);
+}
+
+// 분무 한 번이 +20%이므로, 목표보다 10% 이상 낮아지면 뿌려 목표 ±10% 안에서 유지한다
 function autoMist(state, J, js, id) {
   if (!state.autoMist.owned || !state.autoMist.on) return;
-  if (js.humid + 20 > 88) return;   // 물웅덩이가 생기지 않는 선까지만
-  const alive = js.plants.filter(p => !p.dead);
-  const dry = alive.some(p => ['dry', 'vdry'].includes(plantEnv(state, J, js, p).hs));
-  if (!dry && js.humid >= 45) return;
-  // 분무 후 심한 과습이 되는 식물이 생기면 하지 않는다
-  js.humid += 20;
-  const drown = alive.some(p => plantEnv(state, J, js, p).hs === 'vwet');
-  js.humid -= 20;
-  if (!drown) spray(state, id, true);
+  if (js.humid + 20 > 88) return;   // 물웅덩이(90%)가 생기지 않는 선까지만
+  if (js.humid <= autoMistTarget(js) - 10) spray(state, id, true);
 }
 
 // ---------- 생물 ----------

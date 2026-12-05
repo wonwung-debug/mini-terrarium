@@ -60,8 +60,9 @@ function drawFrame(J, js, g) {
     const lid = J.roof ? '/' + '='.repeat(len - 2) + '\\' : '.' + '='.repeat(len - 2) + '.';
     gput(g, ls, js.lidOpen ? 0 : 1, lid, COL.lid);
   } else {
-    gput(g, i0 - 1, 2, '_', COL.glass);
-    gput(g, W - i0, 2, '_', COL.glass);
+    // 열린 병 입구: 바깥으로 살짝 말린 입술  .-      -.
+    gput(g, i0 - 1, 2, '.-', COL.glass);
+    gput(g, W - 1 - i0, 2, '-.', COL.glass);
   }
 }
 

@@ -13,7 +13,7 @@ function newJarState(id) {
 function newState() {
   const s = {
     ver: SAVE_VER, minutes: 8 * 60, acc: 0, speed: 1, light: 40,
-    org: 0, cashSpent: 0,
+    org: 0,
     owned: ['silk_moss', 'fittonia'],
     autoMist: { owned: false, on: false },
     active: 'mason', unlocked: ['mason'], jars: { mason: newJarState('mason') },
