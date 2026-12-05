@@ -171,7 +171,9 @@ function panelHTML() {
         `${sp.wet ? '<span class="warn">과습 주의</span>' : '<span></span>'}` +
         (owned ? `<button data-act="plant" data-id="${sp.id}">[ 심기 ]</button>`
                : `<button data-act="buy" data-id="${sp.id}" ${state.org < PRICE.plant ? 'disabled' : ''}>[ 구매 · 유기물 ${PRICE.plant} ]</button>`) +
-        (sp.kind === 'spread' ? `<span class="pair">잘 맞는 식물: ${companions(sp)}</span>` : '') + '</li>';
+        (sp.kind === 'spread' ? `<span class="pair">잘 맞는 식물: ${companions(sp)}</span>` : '') +
+        (sp.bloom ? `<span class="pair">꽃: ${sp.bloom.note}</span>` : '') +
+        (sp.kind === 'stem' ? '<span class="pair">줄기 식물: 다 자란 뒤에도 줄기가 계속 자라고, 다듬으면 한 칸씩 줄어요</span>' : '') + '</li>';
     };
     const lists = groups.map(g => {
       const items = PLANTS.filter(g.f).sort((a, b) => a.hmin - b.hmin || a.hmax - b.hmax);

@@ -52,7 +52,8 @@ function plantArt(p) {
     // 웃자란 줄기: 맨 아래 줄 바로 위에 줄기 마디를 끼워 넣어 키가 커진다
     const stems = [];
     for (let k = 0; k < p.extra; k++) stems.push(sp.stem[k % sp.stem.length]);
-    lines = lines.slice(0, -1).concat(stems, lines.slice(-1));
+    const keep = sp.stemKeep || 1;   // 뿌리처럼 맨 아래에 남겨 둘 줄 수
+    lines = lines.slice(0, -keep).concat(stems, lines.slice(-keep));
   }
   return lines;
 }
@@ -112,6 +113,7 @@ function plantStatus(state, J, js, p) {
   if (e.hs === 'dry' || e.hs === 'vdry') return { text: '분무 필요', level: 'warn' };
   if (e.hs === 'wet' || e.hs === 'vwet') return { text: '과습', level: 'warn' };
   if (e.lr < 1) return { text: '빛 강함 · 느림', level: 'warn' };
+  if (sp.bloom && p.stage === 3 && sp.bloom.when(state, js)) return { text: '꽃 핌', level: 'ok' };
   return { text: '건강함', level: 'ok' };
 }
 

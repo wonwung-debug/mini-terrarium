@@ -102,6 +102,8 @@ function drawPlant(state, J, js, g, p) {
   const lines = plantArt(p);
   const left = p.x - Math.floor(artWidth(lines) / 2);
   let idx = 0, overSeen = 0;
+  // 꽃: 3단계에서 조건을 만족할 때만 보인다
+  const bloomOn = sp.bloom && p.stage === 3 && !p.dead && sp.bloom.when(state, js);
   lines.forEach((line, i) => {
     const r = gr - 1 - (lines.length - 1 - i);
     for (let k = 0; k < line.length; k++) {
@@ -113,6 +115,9 @@ function drawPlant(state, J, js, g, p) {
         overSeen++;
         if (overSeen <= p.trims) { idx++; continue; }   // 잘라낸 칸
         c = sp.brownColor || COL.brown;
+      } else if (sp.bloom && p.stage === 3 && sp.bloom.chars.includes(ch)) {
+        if (!bloomOn && !p.dead) { idx++; continue; }   // 꽃이 아직 안 핌
+        c = (sp.bloom.colors && sp.bloom.colors[ch]) || sp.bloom.color;
       } else {
         if (sp.accent && sp.accent.chars.includes(ch)) c = sp.accent.color;
         if (state.light === 0 && sp.glow && (sp.glow.all || sp.glow.chars.includes(ch))) c = sp.glow.color;
