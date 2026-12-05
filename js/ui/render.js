@@ -41,15 +41,16 @@ function drawFrame(J, js, g) {
 
   const i0 = ins[0];
   if (J.roof) {
-    // 세모 지붕: 꼭대기에서 2칸씩 벌어지고 마지막 줄은 처마. 뚜껑을 열면 꼭대기가 들림
-    const top = headOf(J) - 7, cl = Math.floor(W / 2) - 1, cr = cl + 1;
-    for (let k = 0; k < 6; k++) {
-      if (js.lidOpen && k === 0) continue;
-      gput(g, cl - 2 * k, top + k, '/', COL.lid);
-      gput(g, cr + 2 * k, top + k, '\\', COL.lid);
+    // 계단식 둥근 지붕:  .-'  '-.  가 한 줄 오를 때마다 2칸씩 안으로. 맨 위는 평평한 .------.
+    // 뚜껑을 열면 평평한 꼭대기가 한 칸 들린다.
+    const eave = headOf(J) - 1, steps = 4;
+    gput(g, 0, eave, ".-'" + '-'.repeat(W - 6) + "'-.", COL.lid);
+    for (let k = 1; k < steps; k++) {
+      gput(g, 2 * k, eave - k, ".-'", COL.lid);
+      gput(g, W - 3 - 2 * k, eave - k, "'-.", COL.lid);
     }
-    gput(g, 0, top + 6, '/' + '_'.repeat(W - 2) + '\\', COL.lid);
-    if (js.lidOpen) gput(g, cl, top - 1, '/\\', COL.lid);   // 꼭대기 환기창이 들림
+    const tl = 2 * steps;
+    gput(g, tl, eave - steps - (js.lidOpen ? 1 : 0), '.' + '-'.repeat(W - 2 - 2 * tl) + '.', COL.lid);
     return;
   }
   if (J.lid) {

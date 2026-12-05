@@ -86,6 +86,16 @@ const PLANTS = [
       ['   /|   ', '  //|\\  ', ' ///|\\  ', '    |   '],
       ['   ~|~  ', ' x//|\\x ', ';///|\\; ', '    |   ']] },
 
+  // 건조에 강한 바닥 이끼 3종 (습도 30~60% 식물과 함께 키우기용)
+  { id: 'haircap_moss', name: '솔이끼', cat: 'moss', kind: 'spread', light: 'sun', hmin: 40, hmax: 60, isNew: true,
+    color: '#65a30d', small: ".'.", mid: "i'i,", pattern: "iIi'iIi,", overAt: [3, 7], over: '}{' },
+
+  { id: 'silver_moss', name: '은이끼', cat: 'moss', kind: 'spread', light: 'sun', hmin: 30, hmax: 50, isNew: true,
+    color: '#a3b18a', small: '.^.', mid: "^'^,", pattern: "^^'^^,", overAt: [2, 5], over: 'xX' },
+
+  { id: 'feather_moss', name: '깃털이끼', cat: 'moss', kind: 'spread', light: 'shade', hmin: 40, hmax: 60, isNew: true,
+    color: '#4d7c0f', small: '.~.', mid: '~,~;', pattern: '~v~;~v~,', overAt: [3, 7], over: '}{' },
+
   // 신규 3종 (특징·아트는 임시안)
   { id: 'moon_fern', name: '달빛 고사리', cat: 'plant', kind: 'art', light: 'shade', hmin: 60, hmax: 85, isNew: true,
     color: '#a5b4fc', glow: { chars: '\\/)(', color: '#e0e7ff' },

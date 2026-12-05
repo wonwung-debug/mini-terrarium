@@ -20,7 +20,7 @@ const JARS = {
   },
   greenhouse: {
     id: 'greenhouse', name: '미니 온실', sizeText: '24×32', w: 24,
-    lid: true, shoulder: false, roof: true, head: 8, evap: 8, unlock: 150,
+    lid: true, shoulder: false, roof: true, head: 6, evap: 8, unlock: 150,
     insets: fill(32, 0),
   },
 };
