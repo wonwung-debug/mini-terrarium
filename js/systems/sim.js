@@ -48,12 +48,21 @@ function plantArt(p) {
     for (let k = p.extra; k >= 1; k--) add.push(k % 2 ? ' ~v~' : '~v~ ');
     lines = add.concat(lines);
   }
+  if (sp.kind === 'stem' && p.extra > 0) {
+    // 웃자란 줄기: 맨 아래 줄 바로 위에 줄기 마디를 끼워 넣어 키가 커진다
+    const stems = [];
+    for (let k = 0; k < p.extra; k++) stems.push(sp.stem[k % sp.stem.length]);
+    lines = lines.slice(0, -1).concat(stems, lines.slice(-1));
+  }
   return lines;
 }
 const artCells = lines => lines.join('').replace(/ /g, '').length;
 const artWidth = lines => Math.max(...lines.map(l => l.length));
 const overCount = sp => sp.stages[3] ? [...sp.stages[3].join('')].filter(c => OVER_CHARS.includes(c)).length : 0;
-const vineMax = J => Math.max(1, Math.ceil(J.h / 3) - 3);
+// 줄기·덩굴이 더 자랄 수 있는 칸 수: 병 천장 한 칸 아래까지
+const growMax = (J, sp) => Math.max(1, groundRow(J) - 1 - sp.stages[2].length);
+const vineMax = J => growMax(J, PLANT_MAP.ivy);
+const STEM_TRIM_AT = 3;   // 줄기가 이만큼 웃자라면 '다듬기 필요'
 
 function plantClass(sp) {
   if (sp.kind === 'spread') return 'ground';
@@ -70,6 +79,7 @@ function needsTrim(J, p) {
   const sp = PLANT_MAP[p.sp];
   if (sp.kind === 'spread') return p.wallL + p.wallR > 0;
   if (sp.kind === 'vine') return p.extra >= vineMax(J);
+  if (sp.kind === 'stem') return p.extra >= STEM_TRIM_AT;
   return p.stage === 4;
 }
 
@@ -109,6 +119,7 @@ const STAGE_LABEL = ['', '1단계 씨앗', '2단계 성장 중', '3단계 다 �
 function stageLabel(J, p) {
   const sp = PLANT_MAP[p.sp];
   if (sp.kind === 'vine' && p.stage === 3) return p.extra ? `3단계 +${p.extra}줄` : STAGE_LABEL[3];
+  if (sp.kind === 'stem' && p.stage === 3) return p.extra ? `3단계 +${p.extra}칸 웃자람` : STAGE_LABEL[3];
   if (sp.kind === 'spread' && p.stage === 4) return '4단계 벽 타기';
   return STAGE_LABEL[p.stage];
 }
@@ -186,6 +197,14 @@ function growArt(state, J, js, p, g, id) {
       p.prog = 0; p.extra++;
       if (p.extra === max) addLog(state, `${josa(sp.name, '이', '가')} 천장에 닿았습니다. 다듬기가 필요합니다.`, id);
     } else if (p.extra >= max) p.prog = Math.min(p.prog, 1);
+  } else if (sp.kind === 'stem') {
+    // 3단계 뒤에는 하루마다 줄기가 한 칸씩 웃자란다 (천장 한 칸 아래까지)
+    const max = growMax(J, sp);
+    if (p.extra < max && p.prog >= 1) {
+      p.prog = 0; p.extra++;
+      if (p.extra === STEM_TRIM_AT) addLog(state, `${josa(sp.name, '이', '가')} 웃자라고 있습니다. 다듬으면 한 칸씩 줄어듭니다.`, id);
+      if (p.extra === max) addLog(state, `${josa(sp.name, '이', '가')} 천장까지 자랐습니다.`, id);
+    } else if (p.extra >= max) p.prog = Math.min(p.prog, 1);
   } else if (p.stage === 3 && p.prog >= STAGE_DAYS[2]) {
     p.stage = 4; p.prog = 0; p.trims = 0;
     addLog(state, `${josa(sp.name, '이', '가')} 무성해져 다듬기가 필요합니다.`, id);
@@ -252,6 +271,10 @@ function trimPlant(state, J, js, p) {
   if (sp.kind === 'vine' && p.extra > 0) {
     p.extra--; p.bud = 1; state.org += 2;
     return '아이비 끝을 잘라냈습니다. 곁눈이 활성화됩니다.';
+  }
+  if (sp.kind === 'stem' && p.extra > 0) {
+    p.extra--; p.prog = 0; state.org += 2;
+    return `${sp.name}의 줄기를 한 칸 잘라냈습니다.${p.extra ? ` (+${p.extra}칸 남음)` : ' 원래 키로 돌아왔습니다.'}`;
   }
   if (sp.kind === 'art' && p.stage === 4) {
     p.trims++; state.org += 2;

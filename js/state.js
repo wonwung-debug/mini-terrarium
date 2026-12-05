@@ -37,6 +37,10 @@ function loadState() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { s = null; }
   if (!s || s.ver !== SAVE_VER) return newState();
+  // 줄기 식물로 바뀐 종: 예전 저장의 4단계(과성장)는 3단계로 되돌린다
+  for (const js of Object.values(s.jars)) for (const p of js.plants) {
+    if (PLANT_MAP[p.sp] && PLANT_MAP[p.sp].kind === 'stem' && p.stage === 4) { p.stage = 3; p.trims = 0; p.extra = p.extra || 0; }
+  }
   const mins = (Date.now() - s.savedAt) / 1000 * REAL_TO_ECO;   // 자리 비운 동안은 1배속
   if (s.speed === 0) {
     addLog(s, '시간이 정지된 상태입니다. 자리를 비운 동안 아무것도 변하지 않았습니다.');

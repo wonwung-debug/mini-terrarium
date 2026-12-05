@@ -75,7 +75,7 @@ function renderList() {
     const s = plantStatus(state, J, js, p);
     const e = plantEnv(state, J, js, p);
     rows.push({ key: 'p' + p.uid, level: s.level, mark: s.level === 'ok' ? '*' : '!',
-      nm: sp.name, stg: `${p.stage}단계`,
+      nm: sp.name, stg: p.extra ? `${p.stage}단계+${p.extra}` : `${p.stage}단계`,
       hum: `${sp.hmin}~${sp.hmax}%`, humBad: e.hs !== 'ok',
       lt: sp.light === 'sun' ? '양지' : '음지', ltBad: e.lr < 1,
       st: s.text, del: p.uid });

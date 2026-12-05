@@ -1,10 +1,10 @@
 // 식물 18종. stages = [1단계, 2단계, 3단계(최종), 4단계(과성장)] 각 줄 배열.
 // 공백은 투명. 4단계의 x { } ; ~ 는 과성장 칸(갈색)이며 다듬기로 한 칸씩 잘라낸다.
-// kind: art(아트 단계형) / spread(이끼, 바닥에 번짐) / vine(아이비, 계속 자람)
+// kind: art(아트 단계형) / stem(줄기 식물: 3단계 뒤 줄기가 계속 자람) / spread(이끼, 바닥에 번짐) / vine(아이비, 계속 자람)
 const OVER_CHARS = 'x{};~';
 
 const PLANTS = [
-  { id: 'moon_bamboo', name: '달빛 대나무', cat: 'plant', kind: 'art', light: 'shade', hmin: 50, hmax: 70,
+  { id: 'moon_bamboo', name: '달빛 대나무', cat: 'plant', kind: 'stem', stem: [' = ', ' | '], light: 'shade', hmin: 50, hmax: 70,
     color: '#86efac', glow: { chars: '=', color: '#bfdbfe' },
     stages: [['^'], ['|', '=', '|'],
       ['\\|/', ' | ', ' = ', ' | ', ' = ', ' | '],
@@ -35,7 +35,7 @@ const PLANTS = [
     color: '#15803d',
     stages: [['.'], ['~. ', '~v~'], ['~v~ ', ' ~v~', '~v~ ']] },
 
-  { id: 'parlor_palm', name: '테이블 야자', cat: 'plant', kind: 'art', light: 'shade', hmin: 50, hmax: 70,
+  { id: 'parlor_palm', name: '테이블 야자', cat: 'plant', kind: 'stem', stem: ['    |    '], light: 'shade', hmin: 50, hmax: 70,
     color: '#10b981', brownColor: '#b45309',
     stages: [['|', '|'], ['|/', '| ', '| '],
       ['  .-^-.  ', ' / /|\\ \\ ', '    |    ', '    |    '],
@@ -68,7 +68,7 @@ const PLANTS = [
       [' .*. ', ' (o) '],
       [' ;x; ', '{xox}']] },
 
-  { id: 'ficus', name: '미니 고무나무', cat: 'plant', kind: 'art', light: 'sun', hmin: 40, hmax: 60, wet: true,
+  { id: 'ficus', name: '미니 고무나무', cat: 'plant', kind: 'stem', stem: ['   |   '], light: 'sun', hmin: 40, hmax: 60, wet: true,
     color: '#22c55e', accent: { chars: '|', color: '#a16207' },
     stages: [['v', '|'], ['.o.', ' | ', ' | '],
       [' .oOo. ', '(oOoOo)', '   |   ', '   |   ', '   |   '],
@@ -80,7 +80,7 @@ const PLANTS = [
       ['. , | , .', '  . |/ . ', '    |    '],
       ['x ; | ; x', '  ~ |/ ~ ', '    |    ']] },
 
-  { id: 'norfolk_pine', name: '테이블 소나무', cat: 'plant', kind: 'art', light: 'sun', hmin: 40, hmax: 60, wet: true,
+  { id: 'norfolk_pine', name: '테이블 소나무', cat: 'plant', kind: 'stem', stem: ['    |   '], light: 'sun', hmin: 40, hmax: 60, wet: true,
     color: '#059669',
     stages: [['^', '|'], ['/|', '/|', ' |'],
       ['   /|   ', '  //|\\  ', ' ///|\\  ', '    |   '],
@@ -103,13 +103,13 @@ const PLANTS = [
       [')\\ | /(', '  \\|/  ', '   |   '],
       ['x\\ | /x', '  ~|~  ', '   |   ']] },
 
-  { id: 'glass_tree', name: '유리 가지 나무', cat: 'plant', kind: 'art', light: 'sun', hmin: 40, hmax: 60, isNew: true,
+  { id: 'glass_tree', name: '유리 가지 나무', cat: 'plant', kind: 'stem', stem: ['  |  '], light: 'sun', hmin: 40, hmax: 60, isNew: true,
     color: '#a5f3fc', accent: { chars: '<>', color: '#f0f9ff' },
     stages: [["'"], ['\\ /', ' Y ', ' | '],
       ['<> <>', ' \\ / ', '  Y  ', '  |  '],
       ['x> <x', ' \\ / ', '  Y  ', '  ;  ']] },
 
-  { id: 'silver_palm', name: '은잎 종려', cat: 'plant', kind: 'art', light: 'sun', hmin: 50, hmax: 70, isNew: true,
+  { id: 'silver_palm', name: '은잎 종려', cat: 'plant', kind: 'stem', stem: ['   |   '], light: 'sun', hmin: 50, hmax: 70, isNew: true,
     color: '#cbd5e1',
     stages: [['|'], ['\\|/', ' | '],
       ['--\\|/--', '  /|\\  ', '   |   ', '   |   '],
