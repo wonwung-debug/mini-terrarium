@@ -38,7 +38,9 @@ function loadState() {
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { s = null; }
   if (!s || s.ver !== SAVE_VER) return newState();
   const mins = (Date.now() - s.savedAt) / 1000 * REAL_TO_ECO;   // 자리 비운 동안은 1배속
-  if (mins >= 60) {
+  if (s.speed === 0) {
+    addLog(s, '시간이 정지된 상태입니다. 자리를 비운 동안 아무것도 변하지 않았습니다.');
+  } else if (mins >= 60) {
     const before = s.minutes;
     catchUp(s, mins);
     addLog(s, `자리를 비운 동안 생태계 시간 ${fmtDuration(s.minutes - before)}이 흘렀습니다.`);

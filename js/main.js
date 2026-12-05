@@ -9,6 +9,7 @@ setInterval(() => {
   const now = performance.now();
   const sec = (now - lastT) / 1000;
   lastT = now;
+  if (state.speed === 0) return;                      // 시간 정지
   if (sec > 30) catchUp(state, sec * REAL_TO_ECO);   // 탭이 오래 멈춰 있었으면 1배속으로 보정
   else simulate(state, sec * REAL_TO_ECO * state.speed);
 }, 250);

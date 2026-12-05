@@ -46,6 +46,7 @@ function renderHud() {
   if (UI.hintUntil > Date.now()) hint = UI.hint;
   else if (UI.mode === 'plant') hint = `${PLANT_MAP[UI.seed].name}: 병 안에서 심을 자리(열)를 클릭하세요 · Esc 취소`;
   else if (UI.mode === 'trim') hint = '다듬을 식물 칸을 클릭하세요. 한 번에 한 칸씩 잘립니다 · Esc 종료';
+  else if (state.speed === 0) hint = '⏸ 시간 정지 중 · 분무, 다듬기, 심기는 할 수 있지만 식물과 습도는 변하지 않습니다';
   setText('#hint', hint);
   setText('#light-note', `조명 ${LIGHT_NAMES[state.light]} · ${LIGHT_NOTES[state.light]}`);
   $('#light-note').classList.toggle('dark', state.light === 0);
@@ -53,8 +54,8 @@ function renderHud() {
 
 const LIGHT_NOTES = {
   0: '식물이 자라지 않고 지금 상태를 유지합니다. 증발이 절반으로 줄고, 안정도 85% 이상이면 반딧불이가 나타납니다. 습도가 너무 낮거나 높으면 갈변은 계속됩니다.',
-  40: '음지 식물이 잘 자랍니다. 양지 식물은 빛이 부족해 자라지 않습니다.',
-  80: '양지 식물이 잘 자랍니다. 음지 식물은 느려지고 증발이 1.5배가 됩니다.',
+  40: '음지 식물이 잘 자랍니다. 양지 식물은 빛이 부족해 성장을 멈춥니다 (죽지는 않음).',
+  80: '양지 식물이 잘 자랍니다. 음지 식물도 자라지만 시간이 2배 걸립니다. 증발 1.5배.',
 };
 
 // 값이 바뀔 때만 DOM을 건드린다
@@ -330,7 +331,15 @@ function initUI() {
   $('#btn-trim').onclick = () => setMode(UI.mode === 'trim' ? null : 'trim');
   $('#btn-jar').onclick = () => openPanel('jar');
   $('#btn-seed').onclick = () => openPanel('seed');
-  document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { state.speed = +b.dataset.speed; refresh(); });
+  document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
+    const sp = +b.dataset.speed;
+    if (sp === state.speed) return;
+    if (sp === 0) addLog(state, '시간을 정지했습니다. 창을 닫아도 다시 켤 때까지 아무것도 변하지 않습니다.');
+    else if (state.speed === 0) addLog(state, `시간이 다시 흐릅니다. (${sp}x)`);
+    state.speed = sp;
+    saveState(state);   // 정지 상태를 바로 저장 (휴대폰에서 창을 닫아도 유지)
+    refresh();
+  });
   // 병은 0.3초마다 다시 그려지므로 click 대신 누르는 순간(pointerdown)에 처리
   $('#jar').addEventListener('pointerdown', e => { if (e.button === 0) onJarClick(e); });
   $('#entity-list').addEventListener('click', onListClick);

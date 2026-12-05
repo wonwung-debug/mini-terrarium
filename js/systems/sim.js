@@ -98,10 +98,10 @@ function plantStatus(state, J, js, p) {
   const e = plantEnv(state, J, js, p);
   if (p.brown > 0) return { text: e.hs.includes('dry') ? '갈변 · 건조' : e.hs.includes('wet') ? '갈변 · 과습' : '갈변', level: 'bad' };
   if (needsTrim(J, p)) return { text: '다듬기 필요', level: 'warn' };
-  if (e.lr === 0) return { text: '빛 필요', level: 'warn' };
+  if (e.lr === 0) return { text: '빛 부족 · 멈춤', level: 'warn' };
   if (e.hs === 'dry' || e.hs === 'vdry') return { text: '분무 필요', level: 'warn' };
   if (e.hs === 'wet' || e.hs === 'vwet') return { text: '과습', level: 'warn' };
-  if (e.lr < 1) return { text: '빛이 강함', level: 'warn' };
+  if (e.lr < 1) return { text: '빛 강함 · 느림', level: 'warn' };
   return { text: '건강함', level: 'ok' };
 }
 

@@ -3,7 +3,7 @@ const COL = {
   glass: '#94a3b8', lid: '#a8a29e', soil: ['#a16207', '#78350f', '#57534e'],
   water: '#60a5fa', mold: '#e7e5e4', brown: '#92400e', web: '#64748b',
 };
-const HEAD = 3;   // 병 위 머리 줄: 들린 뚜껑 / 뚜껑 / 목
+const headOf = J => J.head || 3;   // 병 위 머리 줄 수 (뚜껑·목, 온실은 지붕)
 
 function newGrid(W, H) {
   return Array.from({ length: H }, () => Array.from({ length: W }, () => ({ ch: ' ', c: null, o: null })));
@@ -20,7 +20,7 @@ function iput(J, g, x, r, ch, c, o = null) {
   if (r < 0 || r >= J.h) return;
   const [lo, hi] = bounds(J, r);
   if (x < lo || x > hi || ch === ' ') return;
-  g[HEAD + r][x + 1] = { ch, c, o };
+  g[headOf(J) + r][x + 1] = { ch, c, o };
 }
 function itext(J, g, x, r, text, c, o) {
   for (let i = 0; i < text.length; i++) iput(J, g, x + i, r, text[i], c, o);
@@ -33,13 +33,25 @@ function drawFrame(J, js, g) {
     const prev = r === 0 ? (J.shoulder ? i + 1 : i) : ins[r - 1];
     let L = '|', R = '|';
     if (i < prev) { L = '/'; R = '\\'; } else if (i > prev) { L = '\\'; R = '/'; }
-    gput(g, i, HEAD + r, L, COL.glass);
-    gput(g, W - 1 - i, HEAD + r, R, COL.glass);
+    gput(g, i, headOf(J) + r, L, COL.glass);
+    gput(g, W - 1 - i, headOf(J) + r, R, COL.glass);
   }
   const b = ins[h - 1];
-  gput(g, b, HEAD + h, "'" + '-'.repeat(W - 2 - 2 * b) + "'", COL.glass);
+  gput(g, b, headOf(J) + h, "'" + '-'.repeat(W - 2 - 2 * b) + "'", COL.glass);
 
   const i0 = ins[0];
+  if (J.roof) {
+    // 세모 지붕: 꼭대기에서 2칸씩 벌어지고 마지막 줄은 처마. 뚜껑을 열면 꼭대기가 들림
+    const top = headOf(J) - 7, cl = Math.floor(W / 2) - 1, cr = cl + 1;
+    for (let k = 0; k < 6; k++) {
+      if (js.lidOpen && k === 0) continue;
+      gput(g, cl - 2 * k, top + k, '/', COL.lid);
+      gput(g, cr + 2 * k, top + k, '\\', COL.lid);
+    }
+    gput(g, 0, top + 6, '/' + '_'.repeat(W - 2) + '\\', COL.lid);
+    if (js.lidOpen) gput(g, cl, top - 1, '/\\', COL.lid);   // 꼭대기 환기창이 들림
+    return;
+  }
   if (J.lid) {
     const ns = i0 + (i0 > 0 ? 1 : 0), ne = W - 1 - ns;
     gput(g, ns, 2, '.' + '-'.repeat(ne - ns - 1) + '.', COL.glass);
@@ -150,7 +162,7 @@ function drawActors(state, J, js, g, A, tick) {
 
 function buildScene(state, id, A, tick) {
   const J = JARS[id], js = state.jars[id];
-  const W = J.w + 2, H = HEAD + J.h + 1;
+  const W = J.w + 2, H = headOf(J) + J.h + 1;
   const g = newGrid(W, H);
   drawFrame(J, js, g);
   drawSoil(J, js, g);
