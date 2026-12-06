@@ -345,9 +345,14 @@ function initUI() {
     refresh();
   };
   $('#btn-reset').onclick = () => {
-    if (!confirm('모든 병과 식물, 진행 상황을 지우고 처음부터 시작할까요? 되돌릴 수 없습니다.')) return;
-    state = newState(); saveState(state);
-    for (const k in actors) delete actors[k];
+    // 지금 보고 있는 병만 처음 상태로. 다른 병, 유기물, 산 식물, 해금, 시간은 그대로
+    const id = state.active, J = JARS[id];
+    const n = state.jars[id].plants.length;
+    if (!confirm(`${J.name} 병의 식물 ${n}개와 생물·습도를 처음 상태로 되돌릴까요?\n다른 병과 유기물, 구매한 식물은 그대로입니다. 되돌릴 수 없습니다.`)) return;
+    state.jars[id] = newJarState(id);
+    delete actors[id];
+    addLog(state, `${josa(J.name, '을', '를')} 비우고 새로 시작했습니다.`);
+    saveState(state);
     UI.jarRows = []; closePanel(); setMode(null);
   };
   $('#btn-lid').onclick = () => {
